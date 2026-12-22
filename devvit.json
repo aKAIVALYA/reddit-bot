@@ -82,13 +82,13 @@
         "type": "string",
         "label": "Telegram bot token",
         "isSecret": true
+      },
+      "telegramTo": {
+        "type": "string",
+        "label": "Telegram username or chat id that gets the alerts"
       }
     },
     "subreddit": {
-      "telegramChatId": {
-        "type": "string",
-        "label": "Telegram chat id"
-      },
       "aiProvider": {
         "type": "select",
         "label": "AI provider",
@@ -102,7 +102,7 @@
             "value": "gemini"
           }
         ],
-        "defaultValue": "openai"
+        "defaultValue": "gemini"
       },
       "modelHigh": {
         "type": "string",

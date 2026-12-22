@@ -1,20 +1,49 @@
 import { settings } from '@devvit/web/server';
 
-// Reddit lets Devvit apps call only OpenAI and Gemini. Both speak the same chat format.
+// Reddit lets Devvit apps call only OpenAI and Gemini.
 const PROVIDERS = {
+  gemini: {
+    url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+    high: 'gemini-4-argon',
+    low: 'gemini-3.5-flash-lite',
+    headers: (key) => ({ 'x-goog-api-key': key }),
+    body: (model, prompt, data) => ({
+      model,
+      system_instruction: prompt.system,
+      input: data,
+      store: false, // Google must not keep the posts
+      generation_config: { thinking_level: 'low' },
+      response_format: { type: 'text', mime_type: 'application/json', schema: prompt.schema },
+    }),
+    text: (answer) =>
+      answer.steps
+        .filter((step) => step.type === 'model_output')
+        .flatMap((step) => step.content)
+        .map((part) => part.text ?? '')
+        .join(''),
+  },
   openai: {
     url: 'https://api.openai.com/v1/chat/completions',
     high: 'gpt-6.1-sol',
     low: 'gpt-6-luna',
-  },
-  gemini: {
-    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-    high: 'gemini-4-argon',
-    low: 'gemini-3.5-flash-lite',
+    headers: (key) => ({ Authorization: `Bearer ${key}` }),
+    body: (model, prompt, data) => ({
+      model,
+      reasoning_effort: 'low',
+      messages: [
+        { role: 'system', content: prompt.system },
+        { role: 'user', content: data },
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: { name: prompt.name, strict: true, schema: prompt.schema },
+      },
+    }),
+    text: (answer) => answer.choices[0].message.content,
   },
 };
 
-// `drop` marks errors that will repeat for the same posts, so the caller can skip them.
+// `drop` marks an answer that is no use for these posts, so the caller can skip them.
 const fail = (message, drop = false) => Object.assign(new Error(message), { drop });
 
 /** Ask the 'high' or 'low' model. Returns the `items` array from the JSON answer. */
@@ -26,39 +55,30 @@ export async function ask(tier, prompt, data) {
   ]);
   if (!key) throw fail('AI key is missing. Run: npx devvit settings set aiKey');
   // A select setting can come back as an array.
-  const ai = PROVIDERS[[provider].flat()[0]] ?? PROVIDERS.openai;
+  const ai = PROVIDERS[[provider].flat()[0]] ?? PROVIDERS.gemini;
 
   let res;
   try {
     res = await fetch(ai.url, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: { ...ai.headers(key.trim()), 'Content-Type': 'application/json' },
       // Devvit kills a request at 30 s. Leave time to save.
       signal: AbortSignal.timeout(24_000),
-      body: JSON.stringify({
-        model: model || ai[tier],
-        reasoning_effort: 'low',
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: JSON.stringify(data) },
-        ],
-        response_format: {
-          type: 'json_schema',
-          json_schema: { name: prompt.name, strict: true, schema: prompt.schema },
-        },
-      }),
+      body: JSON.stringify(ai.body(model || ai[tier], prompt, JSON.stringify(data))),
     });
   } catch (error) {
     throw fail(`AI did not answer: ${error.message}`);
   }
 
-  if (res.status === 401) throw fail('AI key was refused. Set a new aiKey.');
   if (!res.ok) {
-    const text = (await res.text()).slice(0, 200);
-    throw fail(`AI said ${res.status}: ${text}`, res.status === 400);
+    // Keep the posts: most of these are a key, credit or model name to fix.
+    const body = await res.text();
+    const reason = body.match(/"message":\s*"([^"]+)/)?.[1] ?? body;
+    const safe = reason.replace(/(sk-|AQ\.|AIza)[\w*.-]+/g, '[key]').slice(0, 200);
+    throw fail(`AI said ${res.status}: ${safe}`);
   }
   try {
-    const { items } = JSON.parse((await res.json()).choices[0].message.content);
+    const { items } = JSON.parse(ai.text(await res.json()));
     if (Array.isArray(items)) return items;
   } catch {
     // falls through to the error below

@@ -29,7 +29,7 @@ app.post('/internal/menu/scan-now', async (_req, res) => {
 
 app.post('/internal/menu/test-telegram', async (_req, res) => {
   const text = await sendTest()
-    .then((sent) => (sent ? 'Test alert sent' : 'Set telegramToken and the chat id first'))
+    .then((sent) => (sent ? 'Test alert sent' : 'Set telegramToken and telegramTo first'))
     .catch((error) => error.message);
   res.json({ showToast: text });
 });

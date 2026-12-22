@@ -1,10 +1,12 @@
 import { createDevvitTest } from '@devvit/test/server/vitest';
 import { reddit, redis } from '@devvit/web/server';
 import { expect, vi } from 'vitest';
+import { ask } from '../src/server/ai.js';
+import { MATCH } from '../src/server/prompts.js';
 import { dashboard, match, rank, runStep, scan, tidy } from '../src/server/radar.js';
 
 const test = createDevvitTest({
-  settings: { aiKey: 'test-ai', telegramToken: 'test-bot', telegramChatId: '42', aiProvider: ['openai'] },
+  settings: { aiKey: 'test-ai', telegramToken: 'test-bot', telegramTo: '42', aiProvider: ['openai'] },
 });
 
 const post = (n, extra) => ({
@@ -159,4 +161,52 @@ test('each scan reads back to the last good scan, not only the newest page', asy
   await redis.set('scannedTo', String(start - 9 * hour));
   await scan(); // missed runs: reads the gap too
   expect((await dashboard()).waiting).toBeGreaterThanOrEqual(510); // 550 posts, minus the 40 already read
+});
+
+const gemini = createDevvitTest({ settings: { aiKey: ' AQ.test-key ' } });
+
+gemini('Gemini is the default, and a refused key never shows or drops posts', async () => {
+  let call;
+  let answer = reply({
+    steps: [
+      { type: 'thought' },
+      { type: 'model_output', content: [{ type: 'text', text: '{"items":["a"]}' }] },
+    ],
+  });
+  vi.stubGlobal('fetch', async (url, init) => {
+    call = { url, headers: init.headers, body: JSON.parse(init.body) };
+    return answer;
+  });
+  expect(await ask('high', MATCH, [{ id: 'a' }])).toEqual(['a']);
+  expect(call.url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions');
+  expect(call.headers['x-goog-api-key']).toBe('AQ.test-key');
+  expect(call.headers.Authorization).toBeUndefined();
+  expect(call.body).toMatchObject({ model: 'gemini-4-argon', store: false, input: '[{"id":"a"}]' });
+
+  answer = reply({ error: { message: 'Bad key AQ.test-key here' } }, 400);
+  const error = await ask('high', MATCH, []).catch((e) => e);
+  expect(error.message).toBe('AI said 400: Bad key [key] here');
+  expect(error.drop).toBe(false);
+});
+
+const byName = createDevvitTest({ settings: { telegramToken: 'test-bot', telegramTo: '@Some_User' } });
+
+byName('a Telegram username connects after Start is pressed, once, and only that person', async () => {
+  const sent = [];
+  let updates = [{ message: { chat: { id: 7, type: 'private', username: 'stranger' } } }];
+  vi.stubGlobal('fetch', async (url, init) => {
+    if (String(url).endsWith('getUpdates')) return reply({ ok: true, result: updates });
+    sent.push(JSON.parse(init.body));
+    return reply({ ok: true, result: { message_id: 1 } });
+  });
+
+  await runStep('rank', rank);
+  expect((await dashboard()).errors).toEqual(['Telegram: open your bot as @some_user and press Start']);
+  expect(sent).toEqual([]);
+
+  updates = [...updates, { my_chat_member: {} }, { message: { chat: { id: 99, type: 'private', username: 'some_user' } } }];
+  await runStep('rank', rank);
+  await runStep('rank', rank);
+  expect((await dashboard()).errors).toEqual([]);
+  expect(sent.map((m) => m.chat_id)).toEqual(['99']);
 });

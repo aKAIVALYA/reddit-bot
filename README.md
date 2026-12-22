@@ -29,14 +29,15 @@ You need Node.js 24.18 or newer, a Telegram bot token from @BotFather, and an Op
    ```
 
    The terminal prints a link to your private test subreddit. Leave it running.
-3. In a second terminal, add the two secrets:
+3. In a second terminal, add the keys and your Telegram username:
 
    ```
    npx devvit settings set aiKey
    npx devvit settings set telegramToken
+   npx devvit settings set telegramTo
    ```
-4. Send any message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the number in `"chat":{"id": ... }`.
-5. Open `https://developers.reddit.com/r/<your-test-subreddit>/apps/<app-name>`, and fill in the chat id. Pick OpenAI or Gemini there too.
+4. Open your bot in Telegram and press **Start**. Within a minute or two it writes "Lead Radar is connected". For a group, use the group's chat id as `telegramTo`.
+5. Gemini is the default. If your key is from OpenAI, pick OpenAI on `https://developers.reddit.com/r/<your-test-subreddit>/apps/<app-name>`.
 6. In the subreddit menu (three dots) choose **Test Telegram alert**, then **Open Lead Radar**. In the dashboard press **Scan now** (moderators only).
 
 The app keeps running on Reddit after you close the terminal.

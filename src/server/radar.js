@@ -2,7 +2,7 @@ import { reddit, redis } from '@devvit/web/server';
 import subreddits from './data/subreddits.json';
 import { ask } from './ai.js';
 import { MATCH, PRODUCTS, RANK } from './prompts.js';
-import { blankLead, sendLead } from './telegram.js';
+import { blankLead, connect, sendLead } from './telegram.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -214,8 +214,8 @@ async function notify() {
 }
 
 export async function rank() {
-  if (await redis.hLen('queue')) return; // the higher model is still reading
-  if (await redis.get('newLeads')) {
+  const reading = await redis.hLen('queue'); // the higher model is not done yet
+  if (!reading && (await redis.get('newLeads'))) {
     await redis.del('newLeads');
     try {
       await pickTop();
@@ -224,7 +224,8 @@ export async function rank() {
       throw error;
     }
   }
-  await notify();
+  await connect(); // each minute, so Telegram links soon after Start is pressed
+  if (!reading) await notify();
 }
 
 // ---------- 4. tidy: every 10 minutes ----------
