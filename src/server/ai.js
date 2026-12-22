@@ -4,7 +4,7 @@ import { settings } from '@devvit/web/server';
 const PROVIDERS = {
   gemini: {
     url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-    high: 'gemini-4-argon',
+    high: 'gemini-4-neon',
     low: 'gemini-3.5-flash-lite',
     headers: (key) => ({ 'x-goog-api-key': key }),
     body: (model, prompt, data) => ({
@@ -43,8 +43,10 @@ const PROVIDERS = {
   },
 };
 
-// `drop` marks an answer that is no use for these posts, so the caller can skip them.
-const fail = (message, drop = false) => Object.assign(new Error(message), { drop });
+// drop: the answer is no use for these posts, so the caller skips them.
+// pause: the key, credit or model name needs a fix, so the caller waits before the next try.
+const fail = (message, flags = {}) =>
+  Object.assign(new Error(message), { drop: false, pause: false, ...flags });
 
 /** Ask the 'high' or 'low' model. Returns the `items` array from the JSON answer. */
 export async function ask(tier, prompt, data) {
@@ -67,7 +69,9 @@ export async function ask(tier, prompt, data) {
       body: JSON.stringify(ai.body(model || ai[tier], prompt, JSON.stringify(data))),
     });
   } catch (error) {
-    throw fail(`AI did not answer: ${error.message}`);
+    throw fail(`AI did not answer: ${error.message}`, {
+      pause: /too many requests/i.test(error.message),
+    });
   }
 
   if (!res.ok) {
@@ -75,7 +79,7 @@ export async function ask(tier, prompt, data) {
     const body = await res.text();
     const reason = body.match(/"message":\s*"([^"]+)/)?.[1] ?? body;
     const safe = reason.replace(/(sk-|AQ\.|AIza)[\w*.-]+/g, '[key]').slice(0, 200);
-    throw fail(`AI said ${res.status}: ${safe}`);
+    throw fail(`AI said ${res.status}: ${safe}`, { pause: res.status < 500 });
   }
   try {
     const { items } = JSON.parse(ai.text(await res.json()));
@@ -83,5 +87,5 @@ export async function ask(tier, prompt, data) {
   } catch {
     // falls through to the error below
   }
-  throw fail('AI gave an answer that is not valid JSON', true);
+  throw fail('AI gave an answer that is not valid JSON', { drop: true });
 }

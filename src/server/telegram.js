@@ -43,7 +43,10 @@ export async function connect() {
   const chat = updates
     .map((update) => update.message?.chat)
     .find((c) => c?.type === 'private' && c.username?.toLowerCase() === to);
-  if (!chat) throw new Error(`Telegram: open your bot as @${to} and press Start`);
+  if (!chat) {
+    const bot = await request(token, 'getMe', {});
+    throw new Error(`Telegram: open t.me/${bot.username} as @${to} and press Start`);
+  }
 
   const chatId = String(chat.id);
   await request(token, 'sendMessage', {

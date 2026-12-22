@@ -181,7 +181,7 @@ gemini('Gemini is the default, and a refused key never shows or drops posts', as
   expect(call.url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions');
   expect(call.headers['x-goog-api-key']).toBe('AQ.test-key');
   expect(call.headers.Authorization).toBeUndefined();
-  expect(call.body).toMatchObject({ model: 'gemini-4-argon', store: false, input: '[{"id":"a"}]' });
+  expect(call.body).toMatchObject({ model: 'gemini-4-neon', store: false, input: '[{"id":"a"}]' });
 
   answer = reply({ error: { message: 'Bad key AQ.test-key here' } }, 400);
   const error = await ask('high', MATCH, []).catch((e) => e);
@@ -196,12 +196,13 @@ byName('a Telegram username connects after Start is pressed, once, and only that
   let updates = [{ message: { chat: { id: 7, type: 'private', username: 'stranger' } } }];
   vi.stubGlobal('fetch', async (url, init) => {
     if (String(url).endsWith('getUpdates')) return reply({ ok: true, result: updates });
+    if (String(url).endsWith('getMe')) return reply({ ok: true, result: { username: 'my_bot' } });
     sent.push(JSON.parse(init.body));
     return reply({ ok: true, result: { message_id: 1 } });
   });
 
   await runStep('rank', rank);
-  expect((await dashboard()).errors).toEqual(['Telegram: open your bot as @some_user and press Start']);
+  expect((await dashboard()).errors).toEqual(['Telegram: open t.me/my_bot as @some_user and press Start']);
   expect(sent).toEqual([]);
 
   updates = [...updates, { my_chat_member: {} }, { message: { chat: { id: 99, type: 'private', username: 'some_user' } } }];
@@ -209,4 +210,21 @@ byName('a Telegram username connects after Start is pressed, once, and only that
   await runStep('rank', rank);
   expect((await dashboard()).errors).toEqual([]);
   expect(sent.map((m) => m.chat_id)).toEqual(['99']);
+});
+
+test('no credit: the AI waits 10 minutes, keeps the posts, and a new scan tries again', async () => {
+  const high = vi.fn(() => reply({ error: { message: 'Free Tier limit' } }, 429));
+  fakeNet({ high });
+  vi.spyOn(reddit, 'getNewPosts').mockImplementation(({ subredditName }) =>
+    feed(subredditName.startsWith('RealOrAI+') ? [post(1)] : []),
+  );
+  await scan();
+  await runStep('match', match);
+  await runStep('match', match);
+  expect(high).toHaveBeenCalledTimes(1);
+  expect((await dashboard()).errors).toEqual(['AI said 429: Free Tier limit']);
+  expect((await dashboard()).waiting).toBe(1);
+  await scan();
+  await runStep('match', match);
+  expect(high).toHaveBeenCalledTimes(2);
 });

@@ -89,6 +89,7 @@ async function readFeed(names, since) {
 }
 
 export async function scan() {
+  await redis.del('aiPause'); // a new scan is also a new try for the AI
   const now = Date.now();
   const last = Number((await redis.get('scannedTo')) ?? now - SCAN_EVERY);
   // Look back 10 minutes more, because Reddit can list a post late. Seen posts are skipped below.
@@ -140,6 +141,8 @@ export async function match() {
   await removeAll('queue', queue.slice(QUEUE_MAX));
   const batch = queue.slice(0, BATCH);
   if (!batch.length) return;
+  const paused = await redis.get('aiPause');
+  if (paused) throw new Error(paused);
 
   let answer;
   try {
@@ -156,6 +159,10 @@ export async function match() {
     );
   } catch (error) {
     if (error.drop) await removeAll('queue', batch);
+    if (error.pause) {
+      const expiration = new Date(Date.now() + 10 * 60_000);
+      await redis.set('aiPause', error.message, { expiration });
+    }
     throw error;
   }
 
