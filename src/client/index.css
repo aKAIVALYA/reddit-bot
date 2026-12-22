@@ -1,48 +1,48 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
 
-/* shadcn/ui tokens. Primary is the pi-labs blue. */
+/* shadcn/ui tokens. Primary is the pi-labs blue. The band is the blue header. */
 :root {
   color-scheme: light dark;
   --background: #ffffff;
-  --foreground: #333333;
+  --foreground: #2b2f38;
   --primary: #3355ff;
   --primary-foreground: #ffffff;
-  --secondary: #f1f3f9;
-  --secondary-foreground: #333333;
-  --muted: #f1f3f9;
-  --muted-foreground: #646a78;
-  --border: #e3e6ee;
+  --secondary: #eef1fb;
+  --secondary-foreground: #2b2f38;
+  --muted-foreground: #5d6475;
+  --border: #dfe3ee;
   --ring: #3355ff;
-  --radius: 0.5rem;
+  --band: #3355ff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #14161c;
-    --foreground: #eceef4;
-    --primary: #8297ff;
-    --primary-foreground: #14161c;
-    --secondary: #20232c;
-    --secondary-foreground: #eceef4;
-    --muted: #20232c;
-    --muted-foreground: #9aa1b2;
-    --border: #2b2f3a;
-    --ring: #8297ff;
+    --background: #1b1e27;
+    --foreground: #eceef5;
+    --primary: #93a5ff;
+    --primary-foreground: #1b1e27;
+    --secondary: #282c39;
+    --secondary-foreground: #eceef5;
+    --muted-foreground: #a3aabd;
+    --border: #343948;
+    --ring: #93a5ff;
+    --band: #2c49dd;
   }
 }
 
 @theme inline {
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
-  --radius-md: var(--radius);
+  --color-band: var(--band);
 }
 
 @layer base {
@@ -50,6 +50,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }

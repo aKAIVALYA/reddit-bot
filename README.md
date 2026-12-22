@@ -37,9 +37,15 @@ You need Node.js 24.18 or newer, a Telegram bot token from @BotFather, and an Op
    ```
 4. Send any message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the number in `"chat":{"id": ... }`.
 5. Open `https://developers.reddit.com/r/<your-test-subreddit>/apps/<app-name>`, and fill in the chat id. Pick OpenAI or Gemini there too.
-6. In the subreddit menu (three dots) choose **Test Telegram alert**, then **Scan now**, then **Open Lead Radar**.
+6. In the subreddit menu (three dots) choose **Test Telegram alert**, then **Open Lead Radar**. In the dashboard press **Scan now** (moderators only).
 
 The app keeps running on Reddit after you close the terminal.
+
+## The dashboard
+
+- Blue header: how many posts came in over the last 24 hours, per half hour. A white dot marks a lead.
+- Leads: the top 5 first, then the rest. Filter by product.
+- Incoming posts: every post the scan read, newest first, with its result: Waiting for AI, Lead, or No match. This works without an AI key too.
 
 ## Change what it looks for
 
@@ -54,7 +60,7 @@ Too many weak leads? Raise `MIN_SCORE` in `src/server/radar.js`.
 
 ## Data
 
-Saved in Devvit Redis: post id, title, subreddit, link, time, and the AI's topic, score and reason. The post text is held only until the AI has read it. Usernames are never saved.
+Saved in Devvit Redis: post id, title, subreddit, link, time, and the AI's topic, score and reason. The post text is held only until the AI has read it. For the incoming list, the titles of all posts read are held for 24 hours. Usernames are never saved.
 
 ## Fetch Domains
 

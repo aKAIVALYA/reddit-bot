@@ -66,7 +66,9 @@ test('one post goes from Reddit to the dashboard and Telegram, once', async () =
 
   const view = await dashboard();
   expect(view.errors).toEqual([]);
-  expect(view.today).toEqual({ posts: 7, leads: 7 });
+  expect([view.read, view.matched, view.waiting]).toEqual([7, 7, 0]);
+  expect(view.bars.at(-1)).toEqual([7, 7]);
+  expect(view.incoming.map((p) => p.state)).toEqual(Array(7).fill('lead'));
   expect(view.leads).toHaveLength(7);
   expect(view.top).toHaveLength(5);
   expect(models).toEqual(['gpt-6.1-sol', 'gpt-6-luna']);
@@ -87,7 +89,9 @@ test('a deleted post leaves the dashboard, and its alert goes blank', async () =
     id === 't3_1' ? post(1, { removedByCategory: 'deleted' }) : post(2),
   );
   await tidy();
-  expect((await dashboard()).leads.map((l) => l.id)).toEqual(['t3_2']);
+  const view = await dashboard();
+  expect(view.leads.map((l) => l.id)).toEqual(['t3_2']);
+  expect(view.incoming.map((p) => p.id)).toEqual(['t3_2']);
   expect(sent.at(-1).method).toBe('editMessageText');
 });
 
@@ -100,10 +104,12 @@ test('AI down keeps posts, a bad answer drops them, errors show up', async () =>
   await scan();
   await runStep('match', match);
   expect((await dashboard()).errors[0]).toContain('503');
+  expect((await dashboard()).incoming[0].state).toBe('waiting');
 
   answer = () => reply({ choices: [{ message: { content: 'not json' } }] });
   await runStep('match', match);
   expect((await dashboard()).errors[0]).toContain('not valid JSON');
+  expect((await dashboard()).incoming[0].state).toBe('skipped');
 
   answer = () => { throw new Error('must not be called'); };
   await runStep('match', match);
@@ -119,7 +125,7 @@ test('if joined feeds are refused, it reads single subreddits', async () => {
     },
   }));
   await scan();
-  expect((await dashboard()).today.posts).toBe(122);
+  expect((await dashboard()).read).toBe(122);
 });
 
 test('each scan reads back to the last good scan, not only the newest page', async () => {

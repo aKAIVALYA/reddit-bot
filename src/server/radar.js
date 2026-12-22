@@ -14,12 +14,17 @@ const QUEUE_MAX = 2500; // one scan at most, about an hour of AI work
 const LEADS_MAX = 500; // ponytail: all leads sit in one hash, add a sorted-set index if 500 is too few
 const MIN_SCORE = 50; // raise it if you get too many weak leads
 const TIDY_SIZE = 30;
+const FEED_KEEP = 4000; // posts of the last 24 hours kept for the dashboard, titles only
 
 const usualProducts = new Map(subreddits.map((s) => [s.name.toLowerCase(), s.products]));
 const feeds = [];
 for (let i = 0; i < subreddits.length; i += FEED_SIZE) {
   feeds.push(subreddits.slice(i, i + FEED_SIZE).map((s) => s.name));
 }
+
+const readFeedList = async () => JSON.parse((await redis.get('feed')) ?? '[]');
+const saveFeedList = (posts) =>
+  redis.set('feed', JSON.stringify(posts), { expiration: new Date(Date.now() + DAY) });
 
 const dayKey = (time) => new Date(time).toISOString().slice(0, 10);
 const byNewest = (a, b) => b.at - a.at;
@@ -40,12 +45,6 @@ async function writeAll(key, items) {
 const removeAll = async (key, items) => {
   if (items.length) await redis.hDel(key, items.map((item) => item.id));
 };
-
-async function count(field, amount) {
-  const key = `count:${dayKey(Date.now())}`;
-  await redis.hIncrBy(key, field, amount);
-  await redis.expire(key, 2 * 86_400);
-}
 
 /** Run one step alone, and note its time or its error for the dashboard. */
 export async function runStep(name, step) {
@@ -102,6 +101,7 @@ export async function scan() {
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, QUEUE_MAX);
 
+  const added = [];
   for (const [day, group] of Object.entries(Object.groupBy(posts, (p) => dayKey(p.createdAt)))) {
     const seenKey = `seen:${day}`;
     const seen = await redis.hMGet(seenKey, group.map((p) => p.id));
@@ -109,21 +109,24 @@ export async function scan() {
     if (!fresh.length) continue;
 
     // No username is stored anywhere, on purpose.
-    await writeAll(
-      'queue',
-      fresh.map((p) => ({
-        id: p.id,
-        title: p.title,
-        body: (p.body ?? '').slice(0, 700),
-        sub: p.subredditName,
-        url: `https://www.reddit.com${p.permalink}`,
-        at: p.createdAt.getTime(),
-      })),
-    );
+    const items = fresh.map((p) => ({
+      id: p.id,
+      title: p.title,
+      body: (p.body ?? '').slice(0, 700),
+      sub: p.subredditName,
+      url: `https://www.reddit.com${p.permalink}`,
+      at: p.createdAt.getTime(),
+    }));
+    await writeAll('queue', items);
+    added.push(...items);
     await redis.hSet(seenKey, Object.fromEntries(fresh.map((p) => [p.id, '1'])));
     await redis.expire(seenKey, 2 * 86_400);
-    await count('posts', fresh.length);
   }
+
+  const titles = added.map(({ body: _body, ...post }) => post);
+  const feed = [...titles, ...(await readFeedList())].filter((p) => now - p.at < DAY);
+  await saveFeedList(feed.sort(byNewest).slice(0, FEED_KEEP));
+  console.log(`scan: ${posts.length} posts read, ${added.length} new`);
 
   const bad = results.find((r) => r.status === 'rejected');
   if (bad) throw bad.reason; // scannedTo stays, so the next scan reads this time again
@@ -171,10 +174,11 @@ export async function match() {
       };
     });
 
+  console.log(`match: ${batch.length} posts checked, ${leads.length} leads`);
+
   if (leads.length) {
     await writeAll('leads', leads);
     await redis.set('newLeads', '1');
-    await count('leads', new Set(leads.map((l) => l.id)).size);
   }
   await removeAll('queue', batch);
 }
@@ -246,30 +250,53 @@ export async function tidy() {
 
   const messages = await redis.hMGet('telegram', gone.map((l) => l.id));
   await Promise.allSettled(messages.filter(Boolean).map(blankLead));
+  const goneIds = new Set(gone.map((l) => l.id));
+  await saveFeedList((await readFeedList()).filter((p) => !goneIds.has(p.id)));
   await removeAll('leads', gone);
   await removeAll('telegram', gone);
 }
 
 // ---------- dashboard ----------
 
+const BARS = 48; // half hours in a day
+
 export async function dashboard() {
-  const [leads, top, status, today, waiting] = await Promise.all([
+  const [leads, top, status, queueIds, feed] = await Promise.all([
     readAll('leads'),
     redis.get('top'),
     redis.hGetAll('status'),
-    redis.hGetAll(`count:${dayKey(Date.now())}`),
-    redis.hLen('queue'),
+    redis.hKeys('queue'),
+    readFeedList(),
   ]);
   const byId = new Map(leads.map((l) => [l.id, l]));
+  const waiting = new Set(queueIds);
+  const start = Date.now() - DAY;
+  const day = feed.filter((p) => p.at > start);
+
+  // One [posts read, leads] pair per half hour, oldest first.
+  const bars = Array.from({ length: BARS }, () => [0, 0]);
+  for (const post of day) {
+    const bar = bars[Math.min(BARS - 1, Math.floor(((post.at - start) / DAY) * BARS))];
+    bar[0] += 1;
+    if (byId.has(post.id)) bar[1] += 1;
+  }
+
+  const stateOf = (id) => {
+    if (byId.has(id)) return 'lead';
+    return waiting.has(id) ? 'waiting' : 'skipped';
+  };
   return {
     top: JSON.parse(top ?? '[]')
       .map((id) => byId.get(id))
-      .filter((l) => l && Date.now() - l.at < DAY),
+      .filter((l) => l && l.at > start),
     leads: leads.slice(0, 100),
+    incoming: day.slice(0, 150).map((p) => ({ ...p, state: stateOf(p.id) })),
+    bars,
+    read: day.length,
+    matched: day.filter((p) => byId.has(p.id)).length,
+    waiting: waiting.size,
     lastScan: Number(status.scanAt ?? 0),
-    waiting,
     errors: ['scan', 'match', 'rank', 'tidy'].map((s) => status[`${s}Error`]).filter(Boolean),
-    today: { posts: Number(today.posts ?? 0), leads: Number(today.leads ?? 0) },
     subreddits: subreddits.length,
   };
 }

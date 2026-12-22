@@ -4,24 +4,46 @@
   "post": {
     "dir": "dist/client",
     "entrypoints": {
-      "default": { "entry": "index.html", "height": "tall" }
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
     }
   },
-  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
   "permissions": {
     "reddit": true,
     "redis": true,
     "http": {
       "enable": true,
-      "domains": ["api.openai.com", "generativelanguage.googleapis.com", "api.telegram.org"]
+      "domains": [
+        "api.openai.com",
+        "generativelanguage.googleapis.com",
+        "api.telegram.org"
+      ]
     }
   },
   "scheduler": {
     "tasks": {
-      "scan": { "endpoint": "/internal/task/scan", "cron": "0 */6 * * *" },
-      "match": { "endpoint": "/internal/task/match", "cron": "0 * * * * *" },
-      "rank": { "endpoint": "/internal/task/rank", "cron": "30 * * * * *" },
-      "tidy": { "endpoint": "/internal/task/tidy", "cron": "*/10 * * * *" }
+      "scan": {
+        "endpoint": "/internal/task/scan",
+        "cron": "0 */6 * * *"
+      },
+      "match": {
+        "endpoint": "/internal/task/match",
+        "cron": "0 * * * * *"
+      },
+      "rank": {
+        "endpoint": "/internal/task/rank",
+        "cron": "30 * * * * *"
+      },
+      "tidy": {
+        "endpoint": "/internal/task/tidy",
+        "cron": "*/10 * * * *"
+      }
     }
   },
   "menu": {
@@ -51,17 +73,34 @@
   },
   "settings": {
     "global": {
-      "aiKey": { "type": "string", "label": "OpenAI or Gemini API key", "isSecret": true },
-      "telegramToken": { "type": "string", "label": "Telegram bot token", "isSecret": true }
+      "aiKey": {
+        "type": "string",
+        "label": "OpenAI or Gemini API key",
+        "isSecret": true
+      },
+      "telegramToken": {
+        "type": "string",
+        "label": "Telegram bot token",
+        "isSecret": true
+      }
     },
     "subreddit": {
-      "telegramChatId": { "type": "string", "label": "Telegram chat id" },
+      "telegramChatId": {
+        "type": "string",
+        "label": "Telegram chat id"
+      },
       "aiProvider": {
         "type": "select",
         "label": "AI provider",
         "options": [
-          { "label": "OpenAI", "value": "openai" },
-          { "label": "Google Gemini", "value": "gemini" }
+          {
+            "label": "OpenAI",
+            "value": "openai"
+          },
+          {
+            "label": "Google Gemini",
+            "value": "gemini"
+          }
         ],
         "defaultValue": "openai"
       },
@@ -77,5 +116,11 @@
       }
     }
   },
-  "scripts": { "dev": "vite build --watch", "build": "vite build" }
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "uuuuuuu434343_dev"
+  }
 }

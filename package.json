@@ -15,6 +15,7 @@
   "dependencies": {
     "@devvit/start": "0.15.9",
     "@devvit/web": "0.15.9",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "devvit": "0.15.9",

@@ -1,5 +1,5 @@
 import express from 'express';
-import { createServer, getServerPort, reddit } from '@devvit/web/server';
+import { context, createServer, getServerPort, reddit } from '@devvit/web/server';
 import { dashboard, match, rank, runStep, scan, tidy } from './radar.js';
 import { sendTest } from './telegram.js';
 
@@ -36,5 +36,14 @@ app.post('/internal/menu/test-telegram', async (_req, res) => {
 
 // ponytail: read-only and open to anyone who can see the post. Add the auth check here.
 app.get('/api/dashboard', async (_req, res) => res.json(await dashboard()));
+
+// A scan costs AI money, so this one checks for a moderator already.
+app.post('/api/scan', async (_req, res) => {
+  const user = await reddit.getCurrentUser();
+  const rights = await user?.getModPermissionsForSubreddit(context.subredditName);
+  if (!rights?.length) return res.status(403).json({ message: 'Only moderators can start a scan.' });
+  await runStep('scan', scan);
+  res.json(await dashboard());
+});
 
 createServer(app).listen(getServerPort());

@@ -69,8 +69,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    81,
-    90
+    80,
+    89
    ]
   },
   {
@@ -84,8 +84,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    92,
-    131
+    91,
+    134
    ]
   },
   {
@@ -99,8 +99,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    92,
-    131
+    91,
+    134
    ]
   },
   {
@@ -128,8 +128,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    135,
-    180
+    138,
+    184
    ]
   },
   {
@@ -158,8 +158,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    135,
-    180
+    138,
+    184
    ]
   },
   {
@@ -212,8 +212,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    184,
-    199
+    188,
+    203
    ]
   },
   {
@@ -249,30 +249,30 @@
    "id": "step:view-dashboard:load-leads",
    "type": "step",
    "name": "Load leads",
-   "summary": "Reads leads, top 5, counts and errors.",
+   "summary": "Reads leads, top 5, incoming posts, chart data and errors.",
    "tags": [
     "step"
    ],
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    255,
-    275
+    263,
+    302
    ]
   },
   {
    "id": "step:view-dashboard:show-leads",
    "type": "step",
    "name": "Show leads",
-   "summary": "Shows the top 5 and the other matches with a product filter.",
+   "summary": "Shows the 24-hour chart, the leads with a product filter, and the incoming posts.",
    "tags": [
     "step"
    ],
    "complexity": "simple",
    "filePath": "src/client/App.jsx",
    "lineRange": [
-    102,
-    155
+    216,
+    246
    ]
   },
   {
@@ -323,8 +323,8 @@
    "complexity": "simple",
    "filePath": "src/server/radar.js",
    "lineRange": [
-    229,
-    251
+    233,
+    257
    ]
   },
   {
