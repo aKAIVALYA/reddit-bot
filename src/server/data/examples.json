@@ -1,0 +1,54 @@
+{
+  "liked": [
+    {
+      "subreddit": "fintech",
+      "title": "Fraudsters are passing our video KYC with face swaps, what are you using?",
+      "body": "We onboard about 2k users a day. Last month three accounts passed liveness with what looks like a real-time face swap. Looking for vendors or APIs.",
+      "result": { "product": "pi-authentify", "topic": "Deepfakes in video KYC", "score": 96, "why": "A fintech team is losing to face swaps in video KYC and asks for vendors. pi-authentify detects them." }
+    },
+    {
+      "subreddit": "computerforensics",
+      "title": "How do you prove an MP4 was not edited before it reached you?",
+      "body": "Defence is challenging a clip from a shop camera. I need a repeatable way to show it was not tampered with.",
+      "result": { "product": "pi-sense", "topic": "Proving video is untouched", "score": 90, "why": "An examiner must defend a CCTV clip in court. pi-sense checks video for tampering." }
+    },
+    {
+      "subreddit": "OSINT",
+      "title": "Best way to link phone numbers, wallets and handles across cases?",
+      "body": "Our small team keeps everything in spreadsheets. We keep missing that the same number shows up in two cases.",
+      "result": { "product": "pi-scout", "topic": "Linking entities across cases", "score": 92, "why": "An investigation team misses links between cases held in spreadsheets. pi-scout joins them in one view." }
+    },
+    {
+      "subreddit": "speechtech",
+      "title": "Diarization falls apart on Hindi-English calls",
+      "body": "Whisper is fine for one speaker, but code-mixed calls with two or three people are a mess. Any alternatives?",
+      "result": { "product": "pi-vox", "topic": "Hindi-English call transcripts", "score": 88, "why": "They need speaker-wise transcripts of mixed Hindi-English calls. pi-vox does multilingual transcription and diarization." }
+    }
+  ],
+  "disliked": [
+    {
+      "subreddit": "StableDiffusion",
+      "title": "My first face swap workflow, feedback welcome",
+      "body": "Made this in an evening with a new node pack.",
+      "reason": "Hobby art. The keyword 'face swap' is there, but no problem to solve."
+    },
+    {
+      "subreddit": "cybersecurity",
+      "title": "Is OSCP still worth it for my first job?",
+      "body": "Final year student, confused between two certs.",
+      "reason": "Career question. No buyer and no product fit."
+    },
+    {
+      "subreddit": "technology",
+      "title": "Celebrity deepfake goes viral",
+      "body": "",
+      "reason": "News link only. Nobody asks for help or a tool."
+    },
+    {
+      "subreddit": "Scams",
+      "title": "Someone is threatening to send my photos to my family",
+      "body": "I am scared and do not know what to do.",
+      "reason": "A victim in distress. This person needs support, never a sales contact."
+    }
+  ]
+}

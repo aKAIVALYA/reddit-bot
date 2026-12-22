@@ -1,0 +1,485 @@
+{
+ "version": "1.0.0",
+ "project": {
+  "name": "lead-radar",
+  "languages": [
+   "javascript"
+  ],
+  "frameworks": [
+   "Devvit",
+   "Express",
+   "React",
+   "Tailwind CSS"
+  ],
+  "description": "Finds new Reddit posts that a pi-labs product can answer.",
+  "analyzedAt": "2026-12-22T00:00:00Z",
+  "gitCommitHash": ""
+ },
+ "nodes": [
+  {
+   "id": "domain:lead-discovery",
+   "type": "domain",
+   "name": "Lead Discovery",
+   "summary": "Reads new public posts from the subreddit list and finds the ones a pi-labs product can answer.",
+   "tags": [
+    "lead-radar"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entities": [
+     "Post",
+     "Queue",
+     "Lead",
+     "Product",
+     "Keyword"
+    ],
+    "businessRules": [
+     "Each post is read once",
+     "A scan covers the time since the last good scan, 24 hours at most",
+     "Usernames are never stored",
+     "The model may only return ids it was given"
+    ],
+    "crossDomainInteractions": [
+     "Gives new leads to Lead Alerts"
+    ]
+   }
+  },
+  {
+   "id": "flow:scan-subreddits",
+   "type": "flow",
+   "name": "Scan subreddits",
+   "summary": "Every 6 hours, puts all posts since the last scan in the queue.",
+   "tags": [
+    "cron"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "/internal/task/scan (every 6 h)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:scan-subreddits:read-joined-feeds",
+   "type": "step",
+   "name": "Read joined feeds",
+   "summary": "Reads up to 25 subreddits per feed back to the last scan, or one by one if that is refused.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    81,
+    90
+   ]
+  },
+  {
+   "id": "step:scan-subreddits:skip-seen-posts",
+   "type": "step",
+   "name": "Skip seen posts",
+   "summary": "Drops NSFW, removed and already seen posts.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    92,
+    131
+   ]
+  },
+  {
+   "id": "step:scan-subreddits:queue-new-posts",
+   "type": "step",
+   "name": "Queue new posts",
+   "summary": "Saves new posts for the AI.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    92,
+    131
+   ]
+  },
+  {
+   "id": "flow:match-posts",
+   "type": "flow",
+   "name": "Match posts to products",
+   "summary": "After a scan, the higher model reads 40 posts a minute and keeps the related ones.",
+   "tags": [
+    "cron"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "/internal/task/match (every minute)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:match-posts:take-newest-batch",
+   "type": "step",
+   "name": "Take newest batch",
+   "summary": "Takes the 40 newest posts from the queue.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    135,
+    180
+   ]
+  },
+  {
+   "id": "step:match-posts:ask-higher-model",
+   "type": "step",
+   "name": "Ask higher model",
+   "summary": "Sends posts with products, keywords and example posts.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/prompts.js",
+   "lineRange": [
+    15,
+    60
+   ]
+  },
+  {
+   "id": "step:match-posts:save-leads",
+   "type": "step",
+   "name": "Save leads",
+   "summary": "Checks id, product and score, then saves the lead.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    135,
+    180
+   ]
+  },
+  {
+   "id": "domain:lead-alerts",
+   "type": "domain",
+   "name": "Lead Alerts",
+   "summary": "Picks the best five leads and shows them in Telegram and on the dashboard.",
+   "tags": [
+    "lead-radar"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entities": [
+     "Lead",
+     "Top 5",
+     "Telegram alert"
+    ],
+    "businessRules": [
+     "A lead is alerted once",
+     "The top 5 covers the last 24 hours"
+    ],
+    "crossDomainInteractions": [
+     "Uses leads from Lead Discovery",
+     "Alerts are blanked by Data Care"
+    ]
+   }
+  },
+  {
+   "id": "flow:rank-and-notify",
+   "type": "flow",
+   "name": "Rank and notify",
+   "summary": "When every post is read, the lower model picks the top 5 and new entries go to Telegram.",
+   "tags": [
+    "cron"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "/internal/task/rank (every minute)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:rank-and-notify:pick-top-five",
+   "type": "step",
+   "name": "Pick top five",
+   "summary": "Asks the lower model to order the leads.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    184,
+    199
+   ]
+  },
+  {
+   "id": "step:rank-and-notify:send-telegram-alert",
+   "type": "step",
+   "name": "Send Telegram alert",
+   "summary": "Sends each new top 5 lead one time.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/telegram.js",
+   "lineRange": [
+    32,
+    46
+   ]
+  },
+  {
+   "id": "flow:view-dashboard",
+   "type": "flow",
+   "name": "View dashboard",
+   "summary": "A team member opens the dashboard post.",
+   "tags": [
+    "http"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "GET /api/dashboard",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:view-dashboard:load-leads",
+   "type": "step",
+   "name": "Load leads",
+   "summary": "Reads leads, top 5, counts and errors.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    255,
+    275
+   ]
+  },
+  {
+   "id": "step:view-dashboard:show-leads",
+   "type": "step",
+   "name": "Show leads",
+   "summary": "Shows the top 5 and the other matches with a product filter.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/client/App.jsx",
+   "lineRange": [
+    102,
+    155
+   ]
+  },
+  {
+   "id": "domain:data-care",
+   "type": "domain",
+   "name": "Data Care",
+   "summary": "Keeps saved data in line with Reddit rules on deleted posts.",
+   "tags": [
+    "lead-radar"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entities": [
+     "Lead",
+     "Telegram alert"
+    ],
+    "businessRules": [
+     "A post deleted on Reddit is removed here",
+     "Nothing is kept past 30 days"
+    ],
+    "crossDomainInteractions": [
+     "Removes leads and blanks alerts"
+    ]
+   }
+  },
+  {
+   "id": "flow:tidy-deleted-posts",
+   "type": "flow",
+   "name": "Tidy deleted posts",
+   "summary": "Every 10 minutes, checks saved posts against Reddit.",
+   "tags": [
+    "cron"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "/internal/task/tidy (every 10 min)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:tidy-deleted-posts:check-posts",
+   "type": "step",
+   "name": "Check posts",
+   "summary": "Looks up 30 saved posts per run.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/radar.js",
+   "lineRange": [
+    229,
+    251
+   ]
+  },
+  {
+   "id": "step:tidy-deleted-posts:blank-alert",
+   "type": "step",
+   "name": "Blank alert",
+   "summary": "Replaces the text of the old Telegram alert.",
+   "tags": [
+    "step"
+   ],
+   "complexity": "simple",
+   "filePath": "src/server/telegram.js",
+   "lineRange": [
+    49,
+    50
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "domain:lead-discovery",
+   "target": "flow:scan-subreddits",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:scan-subreddits",
+   "target": "step:scan-subreddits:read-joined-feeds",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:scan-subreddits",
+   "target": "step:scan-subreddits:skip-seen-posts",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:scan-subreddits",
+   "target": "step:scan-subreddits:queue-new-posts",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "domain:lead-discovery",
+   "target": "flow:match-posts",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:match-posts",
+   "target": "step:match-posts:take-newest-batch",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:match-posts",
+   "target": "step:match-posts:ask-higher-model",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:match-posts",
+   "target": "step:match-posts:save-leads",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "domain:lead-alerts",
+   "target": "flow:rank-and-notify",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:rank-and-notify",
+   "target": "step:rank-and-notify:pick-top-five",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:rank-and-notify",
+   "target": "step:rank-and-notify:send-telegram-alert",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "domain:lead-alerts",
+   "target": "flow:view-dashboard",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:view-dashboard",
+   "target": "step:view-dashboard:load-leads",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:view-dashboard",
+   "target": "step:view-dashboard:show-leads",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "domain:data-care",
+   "target": "flow:tidy-deleted-posts",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:tidy-deleted-posts",
+   "target": "step:tidy-deleted-posts:check-posts",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:tidy-deleted-posts",
+   "target": "step:tidy-deleted-posts:blank-alert",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "domain:lead-discovery",
+   "target": "domain:lead-alerts",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "New leads trigger a new top 5",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:data-care",
+   "target": "domain:lead-alerts",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "Blanks alerts of deleted posts",
+   "weight": 0.6
+  }
+ ],
+ "layers": [],
+ "tour": []
+}

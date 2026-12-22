@@ -1,0 +1,8 @@
+{
+  "pi-authentify": "Detects deepfake and AI-made video, audio and images. Used for video KYC, identity checks, fake news checks and fraud cases.",
+  "pi-sense": "Video and image forensics. Turns raw CCTV, bodycam or phone footage into usable evidence, checks tampering, reads metadata and number plates.",
+  "pi-scout": "Joins many data sources into one investigation view. Entity resolution, link analysis, call records, OSINT, ontology and knowledge graph.",
+  "pi-vox": "Turns speech in many languages into text. Speaker diarization and translation for calls and recordings.",
+  "pi-phonix": "Matches and verifies who is speaking. Voice biometrics, speaker recognition, forensic voice comparison.",
+  "pi-securechain": "Case and digital evidence management with a tamper-evident chain of custody."
+}

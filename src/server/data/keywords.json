@@ -1,0 +1,62 @@
+{
+  "pi-authentify": [
+    "deepfake",
+    "deepfake detection",
+    "synthetic media",
+    "AI generated video",
+    "face swap",
+    "voice clone scam",
+    "liveness detection",
+    "video KYC",
+    "CEO fraud deepfake",
+    "image forensics",
+    "C2PA"
+  ],
+  "pi-sense": [
+    "video forensics",
+    "CCTV footage",
+    "video tampering",
+    "license plate recognition",
+    "EXIF metadata",
+    "bodycam footage"
+  ],
+  "pi-scout": [
+    "OSINT",
+    "ontology",
+    "knowledge graph",
+    "link analysis",
+    "entity resolution",
+    "data fusion",
+    "call detail records",
+    "crime analysis",
+    "Palantir alternative",
+    "Analyst's Notebook"
+  ],
+  "pi-vox": [
+    "speech to text",
+    "speaker diarization",
+    "Hindi transcription",
+    "multilingual transcription",
+    "audio translation"
+  ],
+  "pi-phonix": [
+    "speaker recognition",
+    "voice biometrics",
+    "forensic voice comparison",
+    "audio forensics"
+  ],
+  "pi-securechain": [
+    "chain of custody",
+    "digital evidence management",
+    "evidence tampering",
+    "case management software police"
+  ],
+  "India and buyers": [
+    "digital arrest scam",
+    "CERT-In",
+    "UPI fraud",
+    "cyber crime complaint",
+    "sovereign AI",
+    "air-gapped AI"
+  ]
+}
