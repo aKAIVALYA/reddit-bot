@@ -1,8 +1,70 @@
 {
-  "pi-authentify": "Detects deepfake and AI-made video, audio and images. Used for video KYC, identity checks, fake news checks and fraud cases.",
-  "pi-sense": "Video and image forensics. Turns raw CCTV, bodycam or phone footage into usable evidence, checks tampering, reads metadata and number plates.",
-  "pi-scout": "Joins many data sources into one investigation view. Entity resolution, link analysis, call records, OSINT, ontology and knowledge graph.",
-  "pi-vox": "Turns speech in many languages into text. Speaker diarization and translation for calls and recordings.",
-  "pi-phonix": "Matches and verifies who is speaking. Voice biometrics, speaker recognition, forensic voice comparison.",
-  "pi-securechain": "Case and digital evidence management with a tamper-evident chain of custody."
+  "pi-authentify": {
+    "does": "Detects deepfakes: AI-made or AI-changed video, audio and images. Shows which part is fake and why, and writes a report for court. Works on files and on live calls. Cloud, on-premise or API.",
+    "solves": [
+      "Is this video, photo or voice real or AI-made?",
+      "Fraudsters pass video KYC, face login or liveness checks with a face swap",
+      "A cloned voice or fake video call of a boss, relative or official asks for money",
+      "Fake candidates in online job interviews",
+      "Fake clips of a leader, celebrity or brand spread online",
+      "A newsroom, court or police team must check if media is genuine"
+    ],
+    "not_for": "Making deepfakes or AI art."
+  },
+  "pi-sense": {
+    "does": "Video forensics for real footage from CCTV, dashcam, bodycam or phone. Finds missing frames, cuts and wrong timestamps, reads metadata and number plates, and searches hours of video for a face, object or event.",
+    "solves": [
+      "Was this footage edited, cut or re-timed?",
+      "Hours of CCTV to watch and no time",
+      "Find one person, car or object in a lot of video",
+      "Read a number plate in dark or fast footage",
+      "Prove that a clip is good enough for court"
+    ],
+    "not_for": "Checking if a video is AI-made (pi-authentify). Buying or fixing cameras."
+  },
+  "pi-scout": {
+    "does": "Data fusion for investigations. Joins call records, internet records, phone extractions, CCTV, documents and online data in one case view, with link graphs, timelines, maps and questions in plain language.",
+    "solves": [
+      "Data sits in many systems or spreadsheets and nobody sees the links",
+      "Find how people, phones, accounts, cars and cases connect",
+      "Read call detail records (CDR, IPDR) for a case",
+      "Build a timeline or a map of what happened",
+      "Need another choice than Palantir, i2 Analyst's Notebook or Maltego",
+      "Build an ontology, knowledge graph or entity resolution for investigations or intelligence"
+    ],
+    "not_for": "General business dashboards or data pipelines with no investigation, fraud or security use."
+  },
+  "pi-vox": {
+    "does": "Turns speech into text with timestamps, in Indian and other languages. Labels the two speakers of a call, translates, and writes Indian languages in Latin letters. Made for noisy audio.",
+    "solves": [
+      "Hours of calls or recordings that nobody can listen to",
+      "Transcribe Hindi, Punjabi, Bengali or mixed-language audio",
+      "Translate a recording for a case or a support team",
+      "Whisper or another tool is weak on Indian languages or noisy calls",
+      "Know which of two people on a call said what"
+    ],
+    "not_for": "More than two speakers, people who talk at the same time, emotion or sentiment, or making voices."
+  },
+  "pi-phonix": {
+    "does": "Speaker matching. Compares two recordings and says if it is the same person, with a score and a report for court. Works across languages, accents, noise and short clips.",
+    "solves": [
+      "Whose voice is on this recording?",
+      "Is the caller the same person as in another call?",
+      "Link one scammer or threat caller across many calls",
+      "Voice comparison that stands up in court",
+      "Search a voice against a set of known voices"
+    ],
+    "not_for": "Checking if a voice is AI-made (pi-authentify). Writing down what was said (pi-vox)."
+  },
+  "pi-securechain": {
+    "does": "Case and digital evidence management. A blockchain log records each access, transfer and change, so nobody can alter evidence unseen. Has roles, tasks, dashboards and custody reports for court.",
+    "solves": [
+      "Who touched this evidence, and when?",
+      "Evidence or cases are tracked on paper or in spreadsheets",
+      "The other side attacks the chain of custody",
+      "Share evidence between units, labs, banks or agencies in a safe way",
+      "Need an evidence or case management system for police, a lab or a fraud team"
+    ],
+    "not_for": "Crypto, NFTs or blockchain talk with no evidence or case records."
+  }
 }

@@ -10,7 +10,12 @@
     "video KYC",
     "CEO fraud deepfake",
     "image forensics",
-    "C2PA"
+    "C2PA",
+    "voice cloning",
+    "AI voice scam",
+    "identity fraud",
+    "fake job candidate",
+    "misinformation"
   ],
   "pi-sense": [
     "video forensics",
@@ -18,7 +23,10 @@
     "video tampering",
     "license plate recognition",
     "EXIF metadata",
-    "bodycam footage"
+    "bodycam footage",
+    "dashcam footage",
+    "video evidence",
+    "timestamp mismatch"
   ],
   "pi-scout": [
     "OSINT",
@@ -30,26 +38,38 @@
     "call detail records",
     "crime analysis",
     "Palantir alternative",
-    "Analyst's Notebook"
+    "Analyst's Notebook",
+    "IPDR",
+    "phone extraction data",
+    "case linking",
+    "investigation timeline"
   ],
   "pi-vox": [
     "speech to text",
     "speaker diarization",
     "Hindi transcription",
     "multilingual transcription",
-    "audio translation"
+    "audio translation",
+    "call recordings",
+    "code-mixed speech",
+    "transliteration"
   ],
   "pi-phonix": [
     "speaker recognition",
     "voice biometrics",
     "forensic voice comparison",
-    "audio forensics"
+    "audio forensics",
+    "voiceprint",
+    "speaker verification",
+    "voice matching"
   ],
   "pi-securechain": [
     "chain of custody",
     "digital evidence management",
     "evidence tampering",
-    "case management software police"
+    "case management software police",
+    "evidence log",
+    "audit trail for evidence"
   ],
   "India and buyers": [
     "digital arrest scam",

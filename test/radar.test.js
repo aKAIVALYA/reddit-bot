@@ -239,4 +239,6 @@ test('the examples obey the rules in the prompt', () => {
     expect(result.score, title).toBeGreaterThanOrEqual(50);
   }
   expect(new Set(examples.liked.map((e) => e.result.product))).toEqual(new Set(PRODUCTS));
+  for (const name of PRODUCTS) expect(MATCH.system).toContain(`<product name="${name}">`);
+  expect(MATCH.system).not.toMatch(/undefined|\[object/);
 });
