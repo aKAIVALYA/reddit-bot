@@ -2,7 +2,8 @@ import { createDevvitTest } from '@devvit/test/server/vitest';
 import { reddit, redis } from '@devvit/web/server';
 import { expect, vi } from 'vitest';
 import { ask } from '../src/server/ai.js';
-import { MATCH } from '../src/server/prompts.js';
+import examples from '../src/server/data/examples.json';
+import { MATCH, PRODUCTS } from '../src/server/prompts.js';
 import { dashboard, match, rank, runStep, scan, tidy } from '../src/server/radar.js';
 
 const test = createDevvitTest({
@@ -227,4 +228,15 @@ test('no credit: the AI waits 10 minutes, keeps the posts, and a new scan tries 
   await scan();
   await runStep('match', match);
   expect(high).toHaveBeenCalledTimes(2);
+});
+
+test('the examples obey the rules in the prompt', () => {
+  const words = (text) => text.split(' ').length;
+  for (const { title, result } of examples.liked) {
+    expect(Object.keys(result), title).toEqual(['why', 'topic', 'product', 'score']);
+    expect(words(result.why), title).toBeLessThanOrEqual(25);
+    expect(words(result.topic), title).toBeLessThanOrEqual(5);
+    expect(result.score, title).toBeGreaterThanOrEqual(50);
+  }
+  expect(new Set(examples.liked.map((e) => e.result.product))).toEqual(new Set(PRODUCTS));
 });

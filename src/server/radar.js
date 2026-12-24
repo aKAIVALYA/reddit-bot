@@ -204,7 +204,8 @@ async function pickTop() {
         ageHours: Math.round((Date.now() - at) / HOUR),
       })),
     );
-    ids = [...new Set(answer)].filter((id) => ids.includes(id));
+    const picked = [...new Set(answer)].filter((id) => ids.includes(id));
+    if (picked.length) ids = picked; // else keep the order by score, so the top 5 is never empty
   }
   await redis.set('top', JSON.stringify(ids.slice(0, 5)));
 }
